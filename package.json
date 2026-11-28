@@ -39,6 +39,8 @@
     "boundary:lint": "npx tsx scripts/validate-boundary-dominance.ts",
     "smoke:m1": "bash scripts/smoke-test.sh",
     "validate:packs": "bash scripts/validate-packs.sh",
+    "validate:brand": "npx tsx scripts/validate-brand.ts",
+    "validate:simplicity": "npx tsx scripts/validate-simplicity.ts",
     "validate:oss-purity": "npm run validate:boundaries",
     "verify:oss": "node scripts/verify-oss.mjs",
     "validate:engines": "node scripts/validate-node-engines.js",
