@@ -39,6 +39,11 @@ jobs:
   validate-brand:
     name: Brand name guard
     runs-on: ubuntu-latest
+    env:
+      # The project is currently published as "Reach OSS"; validate-brand.ts
+      # supports this documented rollback mode. Remove this override when the
+      # ReadyLayer rebrand lands so the guard enforces the new name again.
+      NEXT_PUBLIC_BRAND_NAME: Reach
     steps:
       - uses: actions/checkout@v4
 
