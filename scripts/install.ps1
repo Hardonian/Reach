@@ -101,6 +101,19 @@ function Build-RustEngine {
     }
 }
 
+function Install-ReachCLI {
+    Write-Step "Building Reach CLI..."
+    if (-not (Test-Command go)) { throw 'Go is required to build the Reach CLI' }
+    $binDir = if ($env:REACH_BIN_DIR) { $env:REACH_BIN_DIR } else { Join-Path $ProjectRoot '.reach/bin' }
+    New-Item -ItemType Directory -Force -Path $binDir | Out-Null
+    $binDir = (Resolve-Path $binDir).Path
+    Push-Location (Join-Path $ProjectRoot 'services/runner')
+    try {
+        & go build -trimpath -o (Join-Path $binDir 'reach.exe') ./cmd/reachctl
+        if ($LASTEXITCODE -ne 0) { throw 'Reach CLI build failed' }
+    } finally { Pop-Location }
+}
+
 function Setup-Environment {
     Write-Step "Setting up environment..."
 
@@ -167,7 +180,7 @@ $prerequisites = @('git', 'node')
 foreach ($cmd in $prerequisites) {
     if (-not (Test-Command $cmd)) {
         Write-Error "Required command not found: $cmd"
-        Write-Host "Please install $cmd:"
+        Write-Host "Please install ${cmd}:"
         switch ($cmd) {
             'node' {
                 Write-Host "  - Via nvm-windows: https://github.com/coreybutler/nvm-windows"
@@ -198,6 +211,7 @@ Write-Host ""
 # Run installation steps
 Install-NodeDeps
 Build-RustEngine
+Install-ReachCLI
 Setup-Environment
 Run-Verification
 

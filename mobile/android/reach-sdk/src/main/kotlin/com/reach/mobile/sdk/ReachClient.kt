@@ -1,6 +1,7 @@
 package com.reach.mobile.sdk
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -10,6 +11,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 @Serializable data class HandshakeSession(val session_token: String, val expires_in_seconds: Int, val node_id: String, val org_id: String)
 @Serializable data class PolicyDecision(val allowed: Boolean, val required_gate: Boolean, val missing_capabilities: List<String>)
 @Serializable data class RunCreateResponse(val run_id: String)
+@Serializable internal data class RunCreateRequest(val capabilities: List<String>, val plan_tier: String)
 @Serializable data class ShareTokenResponse(val token: String)
 @Serializable data class TimelineEvent(val id: Long, val type: String, val payload: Map<String, String> = emptyMap(), val created_at: String)
 @Serializable data class RunTimeline(val run_id: String, val timeline: List<TimelineEvent>)
@@ -25,7 +27,7 @@ class ReachClient(private val baseURL: String, private val cookie: String? = nul
     }
 
     fun policyPreflight(pack: List<String>): PolicyDecision = request("/v1/mobile/policy/preflight", json.encodeToString(mapOf("capabilities" to pack)))
-    fun runPack(pack: List<String>, mode: String = "arcadeSafe"): String = request<RunCreateResponse>("/v1/runs", json.encodeToString(mapOf("capabilities" to pack, "plan_tier" to if (mode == "arcadeSafe") "free" else "pro"))).run_id
+    fun runPack(pack: List<String>, mode: String = "arcadeSafe"): String = request<RunCreateResponse>("/v1/runs", json.encodeToString(RunCreateRequest(pack, if (mode == "arcadeSafe") "free" else "pro"))).run_id
     fun getRun(runId: String): RunTimeline = request("/v1/mobile/runs/$runId", null, method = "GET")
     fun createShareToken(runId: String): String = request<ShareTokenResponse>("/v1/mobile/share-tokens", json.encodeToString(mapOf("run_id" to runId))).token
     fun fetchSharedRun(token: String): RunTimeline = request("/v1/mobile/share/$token", null, method = "GET")
