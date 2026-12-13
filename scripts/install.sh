@@ -119,6 +119,16 @@ build_rust_engine() {
   fi
 }
 
+install_reach_cli() {
+  log_step "Building Reach CLI..."
+  need_cmd go
+  local bin_dir="${REACH_BIN_DIR:-$PROJECT_ROOT/.reach/bin}"
+  mkdir -p "$bin_dir"
+  bin_dir="$(cd "$bin_dir" && pwd)"
+  (cd "$PROJECT_ROOT/services/runner" && go build -trimpath -o "$bin_dir/reach" ./cmd/reachctl)
+  log_info "Reach CLI: $bin_dir/reach"
+}
+
 setup_environment() {
   log_step "Setting up environment..."
 
@@ -206,6 +216,7 @@ echo ""
 # Run installation steps
 install_node_deps
 build_rust_engine
+install_reach_cli
 setup_environment
 run_verification
 

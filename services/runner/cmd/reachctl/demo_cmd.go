@@ -27,7 +27,8 @@ func runDemo(ctx context.Context, dataRoot string, args []string, out io.Writer,
 func runDemoFlow(ctx context.Context, dataRoot string, out io.Writer, errOut io.Writer) int {
 	_ = ctx
 	packName := "arcadeSafe.demo"
-	_ = os.Remove(filepath.Join(dataRoot, "packs", packName+".json"))
+	// Preserve installed pack bytes and their signing provenance.
+	// Missing packs are handled by runQuick; never replace an installed artifact with a synthetic demo.
 	if code := runQuick([]string{packName}, out, errOut); code != 0 {
 		return code
 	}
